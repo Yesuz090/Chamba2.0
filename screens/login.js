@@ -34,7 +34,7 @@ export default function Login({ navigation }) {
     .then((userCredential)=>{
       alert('Logeado  con éxito!');
       const user = userCredential.user;
-      navigation.navigate('Home',{user})
+      navigation.navigate('Task',{user})
       console.log(user);
     })
     .catch((error) => {
@@ -68,7 +68,7 @@ export default function Login({ navigation }) {
             <TextInputC 
             onChangeText={(text)=> setUsername(text)}
               style='input'
-              placeholder="Username" 
+              placeholder="Correo" 
               value={username} 
                // Guardar el valor en el estado
             />
