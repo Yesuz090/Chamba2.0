@@ -27,18 +27,23 @@ export default function Home({ route }) {
 
       try {
         const db = getFirestore(app);
-        const userDocRef = doc(db, 'usuarios', user.uid); // Usa exactamente el uid que tiene tu usuario
+        const userDocRef = doc(db, 'usuarios', user.uid);
+        console.log('Referencia del documento:', userDocRef);
+      
         const userSnap = await getDoc(userDocRef);
-  
+        console.log('Snapshot del documento:', userSnap.exists(), userSnap.data());
+      
         if (userSnap.exists()) {
           const userData = userSnap.data();
-          setUserName(userData.nombre || 'invitado'); // Asegúrate de que el campo "nombre" exista
+          console.log('Datos del usuario:', userData);
+          setUserName(userData.nombre || 'invitado');
         } else {
           console.log('No se encontró el documento en Firestore.');
         }
       } catch (error) {
         console.error('Error al recuperar datos:', error);
       }
+      
     };
 
     fetchUserName();
@@ -55,11 +60,12 @@ export default function Home({ route }) {
         <View style={styles.containerTop}>
           <TextC variant='topText'>CHAMBA</TextC>
           <TextC variant='topText'>Menú</TextC>
-          <TextC variant='topText'>Bienvenido {userName || 'invitado'}</TextC>          <View style={styles.container}>
+          <TextC variant='topText'>Bienvenido {userName || 'invitado'}</TextC>         
+       <View style={styles.container}>
             
             <View style={styles.containerList}>
              <ImageButton
-              onPress={() => navigation.navigate('Login')}
+              onPress={() => navigation.navigate('Task')}
               source={require('../images/task.png')}
               imageStyle={styles.Image}
               text = "Tareas" />
@@ -75,7 +81,7 @@ export default function Home({ route }) {
 
             <View style={styles.containerList}>
              <ImageButton
-              onPress={() => navigation.navigate('Login')}
+              onPress={() => navigation.navigate('proyect')}
               source={require('../images/task.png')}
               imageStyle={styles.Image}
               text = "Tareas" />
