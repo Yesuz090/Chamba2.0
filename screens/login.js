@@ -1,141 +1,111 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ImageBackground,text } from 'react-native';
-import ButtonC from '../components/button';
-import TextC from '../components/text';
-import TextInputC from '../components/textInput';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
+import React, { useState, useLayoutEffect } from "react";
+import { View, StyleSheet, ImageBackground, Alert } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { app } from '../firebase/firebase-config';
+import ButtonC from "../components/button";
+import TextC from "../components/text";
+import TextInputC from "../components/textInput";
 
+import { signInEmailPassword } from "../firebase/authService"; // <-- NUEVO
 
 export default function Login({ navigation }) {
-  // Definir el estado para los campos de texto
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  React.useLayoutEffect(() => {
+  useLayoutEffect(() => {
     navigation.setOptions({
-      headerTitle: 'CHAMBA',
+      headerTitle: "CHAMBA",
       headerTitleStyle: styles.headerTitle,
-      headerTitleAlign: 'center', // Añade esta línea
-      headerStyle: {
-        alignItems: 'center', // Añade esta línea
-      },
+      headerTitleAlign: "center",
+      headerStyle: { alignItems: "center" },
     });
   }, [navigation]);
 
- 
-  
-  const auth = getAuth(app);
+  const handlerSignIn = async () => {
+    if (loading) return;
+    if (!username.trim()) return Alert.alert("Error", "Ingresa tu correo.");
+    if (!password) return Alert.alert("Error", "Ingresa tu contraseña.");
+    try {
+      setLoading(true);
+      const user = await signInEmailPassword(username.trim(), password);
+      Alert.alert("Éxito", "Logeado con éxito!");
+      navigation.navigate("Task", { user });
+    } catch (error) {
+      Alert.alert("Error", error?.message ?? "No se pudo iniciar sesión.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const handlerSingIn = ()=>{
-    signInWithEmailAndPassword(auth, username,password)
-    .then((userCredential)=>{
-      alert('Logeado  con éxito!');
-      const user = userCredential.user;
-      navigation.navigate('Task',{user})
-      console.log(user);
-    })
-    .catch((error) => {
-      const errorCode = error.code;
-      const errorMessage = error.message;
-      alert(errorMessage);
-    });
-  }
-
-  
-  
   return (
     <SafeAreaProvider>
-
-      <ImageBackground
-          source={require('../images/fondo.png')}
-          style={styles.image}
-        >
-
+      <ImageBackground source={require("../images/fondo.png")} style={styles.image}>
         <View style={styles.containerTop}>
-            
-
-          <TextC variant='topText'>Inicio de Session</TextC>
+          <TextC variant="topText">Inicio de Sesión</TextC>
 
           <View style={styles.container}>
+            <TextC variant="title">Bienvenido a CHAMBA</TextC>
 
-            <TextC variant='title'>Bienvenido a CHAMBA</TextC>
+            <TextC style={styles.tittle}>Ingresa tus datos</TextC>
 
-            <TextC style={styles.tittle}>Ingresa tus datos</TextC> 
-
-            <TextInputC 
-            onChangeText={(text)=> setUsername(text)}
-              style='input'
-              placeholder="Correo" 
-              value={username} 
-               // Guardar el valor en el estado
+            <TextInputC
+              style="input"
+              placeholder="Correo"
+              value={username}
+              onChangeText={setUsername}
+              autoCapitalize="none"
+              keyboardType="email-address"
             />
 
-            <TextInputC 
-              variant='input'
+            <TextInputC
+              variant="input"
               placeholder="Password"
-              value={password} 
-              onChangeText={(text) => setPassword(text)} // Asegúrate de pasar el valor 'text'
-              secureTextEntry // Para ocultar la contraseña
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
             />
 
+            <ButtonC title={loading ? "Ingresando..." : "Ingresar"} onPress={handlerSignIn} />
 
-          <ButtonC
-            title="Ingresar"
-            onPress={handlerSingIn }
-          />
-
-              
-            <ButtonC
-              title="Registrar"
-              onPress={() => navigation.navigate('Register')} />
-
-            </View>
-
+            <ButtonC title="Registrar" onPress={() => navigation.navigate("Register")} />
+          </View>
         </View>
-
       </ImageBackground>
-
     </SafeAreaProvider>
   );
 }
 
-// Estilos
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: 20,
-
   },
   containerTop: {
-    marginTop:30,
+    marginTop: 30,
     flex: 1,
-    justifyContent: 'flex-start',
-    alignItems: 'center',
+    justifyContent: "flex-start",
+    alignItems: "center",
     padding: 20,
-
   },
   tittle: {
     fontSize: 28,
-    fontWeight: 'bold',
-    color: '#333',
-    textAlign: 'center', // Centrar el texto
-    marginBottom: 20, // Para agregar espacio entre el título y los demás elementos
+    fontWeight: "bold",
+    color: "#333",
+    textAlign: "center",
+    marginBottom: 20,
   },
   headerTitle: {
     fontSize: 28,
-    fontWeight: 'bold',
-    color: '#1d0730',
+    fontWeight: "bold",
+    color: "#1d0730",
   },
   image: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
     marginBottom: 20,
     borderRadius: 10,
   },
-  
 });
